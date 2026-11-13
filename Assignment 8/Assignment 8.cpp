@@ -1,0 +1,248 @@
+// Rachel Ward
+// CIS 142 K
+// Assignment 8
+// 11/30/26
+
+#include <iostream>
+#include <string>
+#include <ctime>
+#include <vector>
+#include <fstream>
+using namespace std;
+
+class Animal {
+private:
+    string type;
+    int age;
+    bool sex; // true = female, false = male
+public:
+    Animal() {
+        type = "n/a";
+        sex = false;
+        age = 0;
+    };
+    Animal(string t, bool s, int a) {
+        type = t;
+        sex = s;
+        age = a;
+    };
+    string getType() {
+        return type;
+    };
+    bool getSex() {
+        return sex;
+    };
+    int getAge() {
+        return age;
+    };
+    void ageUp() {
+        age++;
+    };
+    void displayInfo() {
+        cout << "I am a " << (sex ? "female" : "male") << " " << type << " and I am " << age << " months old." << endl;
+    };
+};
+
+
+class Mammal : public Animal {
+public:
+    Mammal(string t, bool s, int a) : Animal(t, s, a) {}
+    bool canGiveBirth() {
+        return (getSex() && getAge() % 12 == 0 && getAge() > 0); // Female mammals give birth every 12 months
+    }
+    Mammal giveBirth() {
+        bool newSex = rand() % 2; // choose a random sex (0 or 1)
+        return Mammal(getType(), newSex, 0);
+    }
+};
+
+class Fish : public Animal {
+public:
+    Fish(string t, bool s, int a) : Animal(t, s, a) {}
+    bool canGiveBirth() {
+        return (getSex() && getAge() % 6 == 0 && getAge() > 0); // Female fish give birth every 6 months
+    }
+    Fish giveBirth() {
+        bool newSex = rand() % 2;
+        return Fish(getType(), newSex, 0);
+    }
+};
+
+class Bird : public Animal {
+public:
+    Bird(string t, bool s, int a) : Animal(t, s, a) {}
+    bool canGiveBirth() {
+        return (getSex() && getAge() % 9 == 0 && getAge() > 0); // Female birds give birth every 9 months
+    }
+    Bird giveBirth() {
+        bool newSex = rand() % 2;
+        return Bird(getType(), newSex, 0);
+    }
+};
+
+void saveGame(string filename, int months, vector<Mammal>& mammals, vector<Fish>& fish, vector<Bird>& birds) {
+    ofstream outfile(filename);
+    if (!outfile) {
+        cout << "ERROR: opening file " << filename << endl;
+        return;
+    }
+    outfile << months << endl;
+    outfile << mammals.size() << endl;
+    for (int i = 0; i < mammals.size(); i++) {
+        outfile << mammals[i].getType() << " " << mammals[i].getSex() << " " << mammals[i].getAge() << endl;
+    }
+    outfile << fish.size() << endl;
+    for (int i = 0; i < fish.size(); i++) {
+        outfile << fish[i].getType() << " " << fish[i].getSex() << " " << fish[i].getAge() << endl;
+    }
+    outfile << birds.size() << endl;
+    for (int i = 0; i < birds.size(); i++) {
+        outfile << birds[i].getType() << " " << birds[i].getSex() << " " << birds[i].getAge() << endl;
+    }
+
+    outfile.close();
+};
+
+void loadGame(string filename, int& months, vector<Mammal>& mammals, vector<Fish>& fish, vector<Bird>& birds) {
+    ifstream inFile(filename);
+    if (!inFile) {
+        return; // no save file found, start new game
+    }
+    mammals.clear();
+    fish.clear();
+    birds.clear();
+
+    inFile >> months;
+    int count;
+    string type;
+    bool sex;
+    int age;
+
+    inFile >> count;
+    for (int i = 0; i < count; i++) {
+        inFile >> type >> sex >> age;
+        mammals.push_back(Mammal(type, sex, age));
+    };
+
+    inFile >> count;
+    for (int i = 0; i < count; i++) {
+        inFile >> type >> sex >> age;
+        fish.push_back(Fish(type, sex, age));
+    };
+
+    inFile >> count;
+    for (int i = 0; i < count; i++) {
+        inFile >> type >> sex >> age;
+        birds.push_back(Bird(type, sex, age));
+    };
+
+    inFile.close();
+}
+
+int main() {
+
+
+    srand(time(0));
+
+    // create vectors to hold animals  
+    vector<Mammal> mammals;
+    vector<Fish> fish;
+    vector<Bird> birds;
+
+    int months = 0; // set start time to 0 months
+
+    loadGame("NoahsArkSave.txt", months, mammals, fish, birds);
+
+    // create original 12 animals and add to vectors
+    if (mammals.empty() && fish.empty() && birds.empty()) {
+        mammals.push_back(Mammal("cat", true, 0));
+        mammals.push_back(Mammal("cat", false, 0));
+        mammals.push_back(Mammal("dog", true, 0));
+        mammals.push_back(Mammal("dog", false, 0));
+
+        fish.push_back(Fish("goldfish", true, 0));
+        fish.push_back(Fish("goldfish", false, 0));
+        fish.push_back(Fish("tuna", true, 0));
+        fish.push_back(Fish("tuna", false, 0));
+
+        birds.push_back(Bird("eagle", true, 0));
+        birds.push_back(Bird("eagle", false, 0));
+        birds.push_back(Bird("pigeon", true, 0));
+        birds.push_back(Bird("pigeon", false, 0));
+    };
+
+    bool gameOver = false;
+    int menu;
+
+    while (!gameOver) {
+        cout << "You have been on the ark for " << months << " months. Would you like to:" << endl;
+        cout << "1. Let another month pass" << endl;
+        cout << "2. Check inventory" << endl;
+        cout << "3. Exit" << endl;
+
+        cin >> menu;
+
+        switch (menu) {
+        case 1:
+        {
+            months++;
+            int mammalCount = mammals.size();
+            int fishCount = fish.size();
+            int birdCount = birds.size();
+
+            for (int i = 0; i < mammalCount; i++) {
+                mammals[i].ageUp();
+                if (mammals[i].canGiveBirth()) {
+                    mammals.push_back(mammals[i].giveBirth());
+                }
+            }
+
+            for (int i = 0; i < fishCount; i++) {
+                fish[i].ageUp();
+                if (fish[i].canGiveBirth()) {
+                    fish.push_back(fish[i].giveBirth());
+                }
+            }
+
+            for (int i = 0; i < birdCount; i++) {
+                birds[i].ageUp();
+                if (birds[i].canGiveBirth()) {
+                    birds.push_back(birds[i].giveBirth());
+                }
+            }
+            break;
+        }
+
+        case 2:
+        {
+            int animalCount = 1;
+            for (int i = 0; i < mammals.size(); i++) {
+                cout << "Animal #" << animalCount++ << ": ";
+                mammals[i].displayInfo();
+            }
+            for (int i = 0; i < fish.size(); i++) {
+                cout << "Animal #" << animalCount++ << ": ";
+                fish[i].displayInfo();
+            }
+            for (int i = 0; i < birds.size(); i++) {
+                cout << "Animal #" << animalCount++ << ": ";
+                birds[i].displayInfo();
+            }
+            break;
+        }
+
+        case 3:
+            saveGame("NoahsArkSave.txt", months, mammals, fish, birds);
+            gameOver = true;
+            break;
+
+        default:
+            cout << "Invalid option. Please try again." << endl;
+            break;
+
+        }
+    }
+
+    return 0;
+}
+
