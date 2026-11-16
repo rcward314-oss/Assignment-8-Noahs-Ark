@@ -10,7 +10,7 @@
 #include <fstream>
 using namespace std;
 
-class Animal {
+class Animal { // parent class
 private:
     string type;
     int age;
