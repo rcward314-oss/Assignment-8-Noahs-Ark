@@ -26,16 +26,16 @@ public:
         sex = s;
         age = a;
     };
-    string getType() {
+    string getType() { // type getter
         return type;
     };
-    bool getSex() {
+    bool getSex() { // sex getter
         return sex;
     };
-    int getAge() {
+    int getAge() { // age getter
         return age;
     };
-    void ageUp() {
+    void ageUp() { // age up function
         age++;
     };
     void displayInfo() {
@@ -86,16 +86,16 @@ void saveGame(string filename, int months, vector<Mammal>& mammals, vector<Fish>
         cout << "ERROR: opening file " << filename << endl;
         return;
     }
-    outfile << months << endl;
-    outfile << mammals.size() << endl;
+    outfile << months << endl; // total months passed
+    outfile << mammals.size() << endl; // number of mammals
     for (int i = 0; i < mammals.size(); i++) {
-        outfile << mammals[i].getType() << " " << mammals[i].getSex() << " " << mammals[i].getAge() << endl;
+        outfile << mammals[i].getType() << " " << mammals[i].getSex() << " " << mammals[i].getAge() << endl; // write as 'type sex age' per line
     }
-    outfile << fish.size() << endl;
+    outfile << fish.size() << endl; // number of fish
     for (int i = 0; i < fish.size(); i++) {
         outfile << fish[i].getType() << " " << fish[i].getSex() << " " << fish[i].getAge() << endl;
     }
-    outfile << birds.size() << endl;
+    outfile << birds.size() << endl; // number of birds
     for (int i = 0; i < birds.size(); i++) {
         outfile << birds[i].getType() << " " << birds[i].getSex() << " " << birds[i].getAge() << endl;
     }
@@ -104,43 +104,44 @@ void saveGame(string filename, int months, vector<Mammal>& mammals, vector<Fish>
 };
 
 void loadGame(string filename, int& months, vector<Mammal>& mammals, vector<Fish>& fish, vector<Bird>& birds) {
-    ifstream inFile(filename);
+    ifstream inFile(filename); // open file
     if (!inFile) {
         return; // no save file found, start new game
     }
+    // make sure vectors are empty
     mammals.clear();
     fish.clear();
     birds.clear();
 
-    inFile >> months;
+    inFile >> months; // number of months passed
+    // name variables
     int count;
     string type;
     bool sex;
     int age;
 
-    inFile >> count;
-    for (int i = 0; i < count; i++) {
+    inFile >> count; // number of mammals
+    for (int i = 0; i < count; i++) { // add mammals to vector
         inFile >> type >> sex >> age;
         mammals.push_back(Mammal(type, sex, age));
     };
 
-    inFile >> count;
-    for (int i = 0; i < count; i++) {
+    inFile >> count; // number of fish
+    for (int i = 0; i < count; i++) { // add fish to vector
         inFile >> type >> sex >> age;
         fish.push_back(Fish(type, sex, age));
     };
 
-    inFile >> count;
-    for (int i = 0; i < count; i++) {
+    inFile >> count; // number of birds
+    for (int i = 0; i < count; i++) { // add birds to vector
         inFile >> type >> sex >> age;
         birds.push_back(Bird(type, sex, age));
     };
 
-    inFile.close();
-}
+    inFile.close(); // close file
+};
 
 int main() {
-
 
     srand(time(0));
 
@@ -153,7 +154,7 @@ int main() {
 
     loadGame("NoahsArkSave.txt", months, mammals, fish, birds);
 
-    // create original 12 animals and add to vectors
+    // if vectors are empty, create original 12 animals and add to vectors
     if (mammals.empty() && fish.empty() && birds.empty()) {
         mammals.push_back(Mammal("cat", true, 0));
         mammals.push_back(Mammal("cat", false, 0));
@@ -171,19 +172,19 @@ int main() {
         birds.push_back(Bird("pigeon", false, 0));
     };
 
-    bool gameOver = false;
+    bool gameOver = false; // while gameOver is false, game is still running
     int menu;
 
     while (!gameOver) {
         cout << "You have been on the ark for " << months << " months. Would you like to:" << endl;
-        cout << "1. Let another month pass" << endl;
-        cout << "2. Check inventory" << endl;
-        cout << "3. Exit" << endl;
+        cout << "1 - Let another month pass" << endl;
+        cout << "2 - Check inventory" << endl;
+        cout << "3 - Exit" << endl;
 
         cin >> menu;
 
         switch (menu) {
-        case 1:
+        case 1: // another month passes, all animals age up by 1 month, animals give birth if possible
         {
             months++;
             int mammalCount = mammals.size();
@@ -213,7 +214,7 @@ int main() {
             break;
         }
 
-        case 2:
+        case 2: // print all animals on Ark
         {
             int animalCount = 1;
             for (int i = 0; i < mammals.size(); i++) {
@@ -231,7 +232,7 @@ int main() {
             break;
         }
 
-        case 3:
+        case 3: // save and close the game
             saveGame("NoahsArkSave.txt", months, mammals, fish, birds);
             gameOver = true;
             break;
