@@ -38,6 +38,8 @@ public:
     void ageUp() { // age up function
         age++;
     };
+    // void death() {
+        // 
     void displayInfo() {
         cout << "I am a " << (sex ? "female" : "male") << " " << type << " and I am " << age << " months old." << endl;
     };
@@ -47,8 +49,12 @@ public:
 class Mammal : public Animal {
 public:
     Mammal(string t, bool s, int a) : Animal(t, s, a) {}
+    /*bool maleCheck() { // check if there are male mammals
+        return(!getSex()) // returns true if getSex() = false */
+        // need to figure out if this will work as a function in the subclass or if it needs to go into the main function
     bool canGiveBirth() {
-        return (getSex() && getAge() % 12 == 0 && getAge() > 0); // Female mammals give birth every 12 months
+        return (/*maleCheck() &&*/ getSex() && getAge() % 12 == 0 && getAge() > 0); // Female mammals give birth every 12 months
+        // add a parameter that there has to be at least one male 
     }
     Mammal giveBirth() {
         bool newSex = rand() % 2; // choose a random sex (0 or 1)
@@ -61,6 +67,7 @@ public:
     Fish(string t, bool s, int a) : Animal(t, s, a) {}
     bool canGiveBirth() {
         return (getSex() && getAge() % 6 == 0 && getAge() > 0); // Female fish give birth every 6 months
+        // add a parameter that there has to be at least one male
     }
     Fish giveBirth() {
         bool newSex = rand() % 2;
@@ -73,6 +80,7 @@ public:
     Bird(string t, bool s, int a) : Animal(t, s, a) {}
     bool canGiveBirth() {
         return (getSex() && getAge() % 9 == 0 && getAge() > 0); // Female birds give birth every 9 months
+        // add a parameter that there has to be at least one male
     }
     Bird giveBirth() {
         bool newSex = rand() % 2;
@@ -172,11 +180,16 @@ int main() {
         birds.push_back(Bird("pigeon", false, 0));
     };
 
+    int mammalCount = mammals.size();
+    int fishCount = fish.size();
+    int birdCount = birds.size();
+    int totalAnimals = mammalCount + fishCount + birdCount
+
     bool gameOver = false; // while gameOver is false, game is still running
     int menu;
 
     while (!gameOver) {
-        cout << "You have been on the ark for " << months << " months. Would you like to:" << endl;
+        cout << "You have been on the ark for " << months << " months. There are " << totalAnimals << " on the Ark. Would you like to:" << endl;
         cout << "1 - Let another month pass" << endl;
         cout << "2 - Check inventory" << endl;
         cout << "3 - Exit" << endl;
@@ -187,27 +200,22 @@ int main() {
         case 1: // another month passes, all animals age up by 1 month, animals give birth if possible
         {
             months++;
-            int mammalCount = mammals.size();
-            int fishCount = fish.size();
-            int birdCount = birds.size();
-
             for (int i = 0; i < mammalCount; i++) {
+                // run death function
                 mammals[i].ageUp();
-                if (mammals[i].canGiveBirth()) {
+                if (mammals[i].canGiveBirth() && totalAnimals < 50) {
                     mammals.push_back(mammals[i].giveBirth());
                 }
             }
-
             for (int i = 0; i < fishCount; i++) {
                 fish[i].ageUp();
-                if (fish[i].canGiveBirth()) {
+                if (fish[i].canGiveBirth() && totalAnimals < 50) {
                     fish.push_back(fish[i].giveBirth());
                 }
             }
-
             for (int i = 0; i < birdCount; i++) {
                 birds[i].ageUp();
-                if (birds[i].canGiveBirth()) {
+                if (birds[i].canGiveBirth() && totalAnimals < 50) {
                     birds.push_back(birds[i].giveBirth());
                 }
             }
