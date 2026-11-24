@@ -38,8 +38,9 @@ public:
     void ageUp() { // age up function
         age++;
     };
-    // void death() {
-        // 
+    /* bool death() {
+        bernoulli
+        */ 
     void displayInfo() {
         cout << "I am a " << (sex ? "female" : "male") << " " << type << " and I am " << age << " months old." << endl;
     };
@@ -188,7 +189,9 @@ int main() {
     bool gameOver = false; // while gameOver is false, game is still running
     int menu;
 
+    
     while (!gameOver) {
+        //while (months < 36) {
         cout << "You have been on the ark for " << months << " months. There are " << totalAnimals << " on the Ark. Would you like to:" << endl;
         cout << "1 - Let another month pass" << endl;
         cout << "2 - Check inventory" << endl;
@@ -250,7 +253,20 @@ int main() {
             break;
 
         }
+        /* }
+        if (months == 36 && totalAnimals <= 50)
+            {
+            cout << "36 months have passed. You have " << totalAnimals << " animals. You win." << endl;
+            mammals.clear();
+            fish.clear();
+            birds.clear();
+            saveGame("NoahsArkSave.txt", months, mammals, fish, birds);
+            gameOver = true;
+        
+                */
     }
+
+    
 
     return 0;
 }
