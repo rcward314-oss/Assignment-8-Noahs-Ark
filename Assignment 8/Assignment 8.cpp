@@ -203,8 +203,8 @@ int main() {
             for (int i = 0; i < mammalCount; i++) {
                 // run death function
                 mammals[i].ageUp();
-                if (mammals[i].canGiveBirth() && totalAnimals < 50) {
-                    mammals.push_back(mammals[i].giveBirth());
+                if (mammals[i].canGiveBirth() && totalAnimals < 50) { // if a mammal can give birth and there are less than 50 animals
+                    mammals.push_back(mammals[i].giveBirth()); // the mammal gives birth
                 }
             }
             for (int i = 0; i < fishCount; i++) {
