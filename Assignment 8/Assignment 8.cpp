@@ -39,8 +39,8 @@ public:
         age++;
     };
     bool death() {
-        int deathChance = rand() % 3 // generate a number between 0 and 3
-        return (deathChance == 0) // if deathChance = 0 the animal dies (25% chance)
+        int deathChance = rand() % 4; // generate a number between 0 and 3
+        return (deathChance == 0); // if deathChance = 0 the animal dies (25% chance)
     };
         
     void displayInfo() {
@@ -89,6 +89,33 @@ public:
         bool newSex = rand() % 2;
         return Bird(getType(), newSex, 0);
     }
+};
+
+bool maleMammalCheck(vector<Mammal>& mammals, string type) {
+    for (int i = 0; i < mammals.size(); i++) {
+        if (mammals[i].getSex() == false && mammals[i].getType() == type) {
+            return true;
+        }
+    }
+    return false; // no males found
+};
+
+bool maleFishCheck(vector<Fish>& fish, string type) {
+    for (int i = 0; i < fish.size(); i++) {
+        if (fish[i].getSex() == false && fish[i].getType() == type) {
+            return true;
+        }
+    }
+    return false;
+};
+
+bool maleBirdCheck(vector<Bird>& birds, string type) {
+    for (int i = 0; i < birds.size(); i++) {
+        if (birds[i].getSex() == false && birds[i].getType() == type) {
+            return true;
+        }
+    }
+    return false;
 };
 
 void saveGame(string filename, int months, vector<Mammal>& mammals, vector<Fish>& fish, vector<Bird>& birds) {
@@ -183,16 +210,18 @@ int main() {
         birds.push_back(Bird("pigeon", false, 0));
     };
 
-    int mammalCount = mammals.size();
-    int fishCount = fish.size();
-    int birdCount = birds.size();
-    int totalAnimals = mammalCount + fishCount + birdCount
+    
 
     bool gameOver = false; // while gameOver is false, game is still running
     int menu;
 
     
     while (!gameOver && months < 36) {
+        int mammalCount = mammals.size();
+        int fishCount = fish.size();
+        int birdCount = birds.size();
+        int totalAnimals = mammalCount + fishCount + birdCount;
+
         cout << "You have been on the ark for " << months << " months. There are " << totalAnimals << " on the Ark. Would you like to:" << endl;
         cout << "1 - Let another month pass" << endl;
         cout << "2 - Check inventory" << endl;
@@ -207,7 +236,7 @@ int main() {
             for (int i = 0; i < mammalCount; i++) {
                 mammals[i].ageUp();
                 if (mammals[i].death()) { // if the death function returns true
-                    mammals.erase(mammals[i]); // the animal dies and is removed from the vector
+                    mammals.erase(mammals.begin() + i); // the animal dies and is removed from the vector
                     cout << "A " << mammals[i].getType() << " has died." << endl;
                 }
                 else {
@@ -220,26 +249,26 @@ int main() {
             for (int i = 0; i < fishCount; i++) {
                 fish[i].ageUp();
                 if (fish[i].death()) {
-                    fish.erase(fish[i]);
+                    fish.erase(fish.begin() + i);
                     cout << "A " << fish[i].getType() << " has died." << endl;
                 }
                 else {
                     if (fish[i].canGiveBirth() && totalAnimals < 50) {
                         fish.push_back(fish[i].giveBirth());
-                        cout << "A " << fish[i].getType() << " was born."
+                        cout << "A " << fish[i].getType() << " was born." << endl;
                     }
                 }
             }
             for (int i = 0; i < birdCount; i++) {
                 birds[i].ageUp();
                 if (birds[i].death()) {
-                    birds.erase(birds[i]);
+                    birds.erase(birds.begin() + i);
                     cout << "A " << birds[i].getType() << " has died." << endl;
                 }
                 else {
                     if (birds[i].canGiveBirth() && totalAnimals < 50) {
                         birds.push_back(birds[i].giveBirth());
-                        cout << "A " << birds[i].getType() << " was born."
+                        cout << "A " << birds[i].getType() << " was born." << endl;
                         
                     }
                 }
