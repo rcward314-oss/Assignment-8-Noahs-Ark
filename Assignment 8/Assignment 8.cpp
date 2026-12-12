@@ -39,8 +39,8 @@ public:
         age++;
     };
     bool death() {
-        int deathChance = rand() % 4; // generate a number between 0 and 3
-        return (deathChance == 0); // if deathChance = 0 the animal dies (25% chance)
+        int deathChance = rand() % 20; // generate a number between 0 and 19
+        return (deathChance == 0); // if deathChance = 0 the animal dies (5% chance)
     };
         
     void displayInfo() {
@@ -52,12 +52,8 @@ public:
 class Mammal : public Animal {
 public:
     Mammal(string t, bool s, int a) : Animal(t, s, a) {}
-    /*bool maleCheck() { // check if there are male mammals
-        return(!getSex()) // returns true if getSex() = false */
-        // need to figure out if this will work as a function in the subclass or if it needs to go into the main function
     bool canGiveBirth() {
-        return (/*maleCheck() &&*/ getSex() && getAge() % 12 == 0 && getAge() > 0); // Female mammals give birth every 12 months
-        // add a parameter that there has to be at least one male 
+        return (getSex() && getAge() % 12 == 0 && getAge() > 0); // Female mammals give birth every 12 months
     }
     Mammal giveBirth() {
         bool newSex = rand() % 2; // choose a random sex (0 or 1)
@@ -179,6 +175,14 @@ void loadGame(string filename, int& months, vector<Mammal>& mammals, vector<Fish
     inFile.close(); // close file
 };
 
+void resetGame(int& months, vector<Mammal>& mammals, vector<Fish>& fish, vector<Bird>& birds) {
+    mammals.clear();
+    fish.clear();
+    birds.clear();
+    months = 0;
+    saveGame("NoahsArkSave.txt", months, mammals, fish, birds);
+};
+
 int main() {
 
     srand(time(0));
@@ -222,7 +226,7 @@ int main() {
         int birdCount = birds.size();
         int totalAnimals = mammalCount + fishCount + birdCount;
 
-        cout << "You have been on the ark for " << months << " months. There are " << totalAnimals << " on the Ark. Would you like to:" << endl;
+        cout << "You have been on the ark for " << months << " months. There are " << totalAnimals << " animals on the Ark. Would you like to:" << endl;
         cout << "1 - Let another month pass" << endl;
         cout << "2 - Check inventory" << endl;
         cout << "3 - Exit" << endl;
@@ -236,41 +240,55 @@ int main() {
             for (int i = 0; i < mammalCount; i++) {
                 mammals[i].ageUp();
                 if (mammals[i].death()) { // if the death function returns true
-                    mammals.erase(mammals.begin() + i); // the animal dies and is removed from the vector
                     cout << "A " << mammals[i].getType() << " has died." << endl;
-                }
-                else {
-                    if (mammals[i].canGiveBirth() && totalAnimals < 50) { // if a mammal can give birth and there are less than 50 animals
-                        mammals.push_back(mammals[i].giveBirth()); // the mammal gives birth
-                        cout << "A " << mammals[i].getType() << " was born." << endl;
-                    }
+                    mammals.erase(mammals.begin() + i); // the animal dies and is removed from the vector
+                    i--; // decrement i to account for the removed animal
+                    mammalCount--; // decrement mammalCount to account for the removed animal
                 }
             }
             for (int i = 0; i < fishCount; i++) {
                 fish[i].ageUp();
                 if (fish[i].death()) {
-                    fish.erase(fish.begin() + i);
                     cout << "A " << fish[i].getType() << " has died." << endl;
-                }
-                else {
-                    if (fish[i].canGiveBirth() && totalAnimals < 50) {
-                        fish.push_back(fish[i].giveBirth());
-                        cout << "A " << fish[i].getType() << " was born." << endl;
-                    }
+                    fish.erase(fish.begin() + i);
+                    i--; // decrement i to account for the removed animal
+                    fishCount--; // decrement fishCount to account for the removed animal
                 }
             }
             for (int i = 0; i < birdCount; i++) {
                 birds[i].ageUp();
                 if (birds[i].death()) {
-                    birds.erase(birds.begin() + i);
                     cout << "A " << birds[i].getType() << " has died." << endl;
+                    birds.erase(birds.begin() + i);
+                    i--; // decrement i to account for the removed animal
+                    birdCount--; // decrement birdCount to account for the removed animal
                 }
-                else {
-                    if (birds[i].canGiveBirth() && totalAnimals < 50) {
-                        birds.push_back(birds[i].giveBirth());
-                        cout << "A " << birds[i].getType() << " was born." << endl;
-                        
-                    }
+            }
+            if (mammals.empty() || fish.empty() || birds.empty()) { // if any animal group is extinct, the game ends
+                cout << "One or more animal groups have gone extinct. You lose." << endl;
+                resetGame(months, mammals, fish, birds);
+                gameOver = true;
+                break;
+            }
+            for (int i = 0; i < mammalCount; i++) {
+                if (mammals[i].canGiveBirth() && maleMammalCheck(mammals, mammals[i].getType())) { // if a mammal can give birth and there are male mammals of the same type
+                    Mammal baby = mammals[i].giveBirth(); // the mammal gives birth
+                    mammals.push_back(baby); // add the baby to the vector
+                    cout << "A " << baby.getType() << " was born." << endl;
+                }
+            }
+            for (int i = 0; i < fishCount; i++) {
+                if (fish[i].canGiveBirth() && maleFishCheck(fish, fish[i].getType())) { // if a fish can give birth and there are male fish of the same type
+                    Fish baby = fish[i].giveBirth(); // the fish gives birth
+                    fish.push_back(baby); // add the baby to the vector
+                    cout << "A " << baby.getType() << " was born." << endl;
+                }
+            }
+            for (int i = 0; i < birdCount; i++) {
+                if (birds[i].canGiveBirth() && maleBirdCheck(birds, birds[i].getType())) { // if a bird can give birth and there are male birds of the same type
+                    Bird baby = birds[i].giveBirth(); // the bird gives birth
+                    birds.push_back(baby); // add the baby to the vector
+                    cout << "A " << baby.getType() << " was born." << endl;
                 }
             }
             break;
@@ -304,23 +322,30 @@ int main() {
             break;
 
         }
-        /*
-        if (months == 36 && mammalCount > 0 && fishCount > 0 && birdCount > 0)
-            {
-            cout << "36 months have passed. You have " << mammalCount << " mammals, " << fishCount << " fish, and " << birdCount << " birds. You win." << endl;
-            mammals.clear();
-            fish.clear();
-            birds.clear();
-            saveGame("NoahsArkSave.txt", months, mammals, fish, birds);
-            gameOver = true;
+        
+        if (months == 36 && !gameOver) {
+            mammalCount = mammals.size();
+            fishCount = fish.size();
+            birdCount = birds.size();
+            totalAnimals = mammalCount + fishCount + birdCount;
+
+            cout << "36 months have passed. You have " << totalAnimals << " animals on the Ark." << endl;
+            cout << "There are " << mammalCount << " mammals, " << fishCount << " fish, and " << birdCount << " birds." << endl;
+
+            if (mammalCount > 0 && fishCount > 0 && birdCount > 0 && totalAnimals <= 50) {
+                cout << "Congratulations! You win!" << endl;
             }
-        else if ( mammalCount == 0) {
+            else if (mammalCount == 0 || fishCount == 0 || birdCount == 0) {
+                cout << "One or more animal groups have gone extinct. You lose." << endl;
+            }
+            else if (totalAnimals > 50) {
+                cout << "You have too many animals on the Ark. You lose." << endl;
+            }
             
-                */
+            resetGame(months, mammals, fish, birds);
+            gameOver = true;
+        }
     }
-
-    
-
     return 0;
 }
 
